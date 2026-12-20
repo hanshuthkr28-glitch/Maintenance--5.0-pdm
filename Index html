@@ -1,0 +1,1937 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maintenance 5.0 — IIoT Dual-Limit Digital Twin &amp; Techno-Economic Simulator</title>
+  <style>
+    /* ==========================================================================
+       INDUSTRIAL SCADA DARK-SLATE THEME (100% Offline, Mobile & Laptop Ready)
+       ========================================================================== */
+    :root {
+      --bg-base: #070c17;
+      --bg-panel: #0f172a;
+      --bg-card: #162033;
+      --bg-elevated: #1e293b;
+      --border: #26354d;
+      --border-light: #384c6b;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(16, 185, 129, 0.45);
+
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(245, 158, 11, 0.5);
+
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.16);
+      --red-border: rgba(239, 68, 68, 0.55);
+
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.15);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       HEADER, PROJECT IDENTITY & PPT KPI RIBBON
+       ========================================================================== */
+    .scada-header {
+      background: linear-gradient(135deg, #091122 0%, #14223b 100%);
+      border-bottom: 2px solid var(--cyan);
+      padding: 16px 20px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--green));
+      color: #06101c;
+      font-weight: 900;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.35);
+    }
+
+    .brand h1 {
+      font-size: clamp(1.05rem, 2.1vw, 1.42rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+
+    .brand p {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .fleet-summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-light);
+      color: var(--text-primary);
+    }
+
+    .summary-pill.sp-green { background: var(--green-soft); border-color: var(--green-border); color: #34d399; }
+    .summary-pill.sp-amber { background: var(--amber-soft); border-color: var(--amber-border); color: #fbbf24; }
+    .summary-pill.sp-red { background: var(--red-soft); border-color: var(--red-border); color: #f87171; }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .dot-green { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot-amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: pulse 1.2s infinite; }
+    .dot-red { background: var(--red); box-shadow: 0 0 10px var(--red); animation: pulse 0.8s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.55; }
+    }
+
+    /* PPT Verified KPI Strip */
+    .kpi-ribbon {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-label {
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .kpi-val.v-green { color: #34d399; }
+    .kpi-val.v-cyan { color: #22d3ee; }
+    .kpi-val.v-amber { color: #fbbf24; }
+
+    .kpi-sub {
+      font-size: 0.67rem;
+      color: var(--text-muted);
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      max-width: 1480px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      color: var(--text-secondary);
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--cyan); color: #ffffff; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.22), rgba(16, 185, 129, 0.16));
+      border-color: var(--cyan);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(6, 182, 212, 0.2);
+    }
+
+    .live-savings-badge {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: #34d399;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT & SHARED PANEL STYLES
+       ========================================================================== */
+    .container {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 16px 46px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-view { display: none; flex-direction: column; gap: 18px; }
+    .tab-view.active { display: flex; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-sub { font-size: 0.78rem; color: var(--text-secondary); }
+
+    /* ==========================================================================
+       FLEET SELECTOR + SELECTED MACHINE PPT BENCHMARK STRIP
+       ========================================================================== */
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 10px;
+    }
+
+    .machine-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      touch-action: manipulation;
+    }
+
+    .machine-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+    .machine-btn.active {
+      background: #1b2d4a;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.25);
+    }
+    .machine-btn.st-warn { border-color: var(--amber); background: rgba(245, 158, 11, 0.1); }
+    .machine-btn.st-crit { border-color: var(--red); background: rgba(239, 68, 68, 0.13); }
+
+    .mb-top { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 0.86rem; }
+    .mb-meta { font-size: 0.7rem; color: var(--text-secondary); font-weight: 600; }
+
+    .machine-ppt-strip {
+      margin-top: 12px;
+      background: #0b1324;
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--cyan);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .mps-item { display: flex; flex-direction: column; gap: 2px; }
+    .mps-k { font-size: 0.66rem; text-transform: uppercase; color: var(--text-secondary); font-weight: 700; }
+    .mps-v { font-size: 0.84rem; font-family: var(--font-mono); font-weight: 800; color: #ffffff; }
+    .mps-v span { color: #34d399; }
+
+    /* ==========================================================================
+       FAULT PRESETS & DUAL-LIMIT SENSOR CARDS
+       ========================================================================== */
+    .preset-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .preset-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preset-box-title { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; }
+    .preset-box-title.t-high { color: #f87171; }
+    .preset-box-title.t-low { color: #fbbf24; }
+    .preset-box-title.t-norm { color: #34d399; }
+
+    .btn-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .btn {
+      border: 1px solid var(--border-light);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    .btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-green { background: var(--green-soft); border-color: var(--green-border); color: #34d399; }
+    .btn-amber { background: var(--amber-soft); border-color: var(--amber-border); color: #fbbf24; }
+    .btn-red { background: var(--red-soft); border-color: var(--red-border); color: #f87171; }
+    .btn-cyan { background: var(--cyan-soft); border-color: rgba(6, 182, 212, 0.5); color: #22d3ee; }
+
+    .sensors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .sensor-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .sensor-card.sc-warn { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.16); }
+    .sensor-card.sc-crit { border-color: var(--red); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.22); }
+
+    .sc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .sc-name { font-size: 0.84rem; font-weight: 800; color: #ffffff; }
+
+    .sc-badge {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+    .sb-safe { background: var(--green-soft); color: #34d399; border: 1px solid var(--green-border); }
+    .sb-low { background: var(--amber-soft); color: #fbbf24; border: 1px solid var(--amber-border); }
+    .sb-high { background: var(--red-soft); color: #f87171; border: 1px solid var(--red-border); }
+
+    .sc-value-row { display: flex; justify-content: space-between; align-items: baseline; }
+    .sc-live-val { font-family: var(--font-mono); font-size: 1.15rem; font-weight: 800; color: #ffffff; }
+    .sc-band-label { font-size: 0.7rem; color: var(--text-secondary); font-family: var(--font-mono); }
+
+    .band-bar-wrap {
+      position: relative;
+      height: 14px;
+      background: #0b1220;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+      margin: 2px 0;
+    }
+
+    .band-zone { position: absolute; top: 0; height: 100%; }
+    .bz-low { left: 0; background: linear-gradient(90deg, rgba(239, 68, 68, 0.75), rgba(245, 158, 11, 0.75)); border-radius: 999px 0 0 999px; }
+    .bz-safe { background: rgba(16, 185, 129, 0.65); }
+    .bz-high { right: 0; background: linear-gradient(90deg, rgba(245, 158, 11, 0.75), rgba(239, 68, 68, 0.85)); border-radius: 0 999px 999px 0; }
+
+    .band-pin {
+      position: absolute;
+      top: -4px;
+      width: 6px;
+      height: 20px;
+      background: #ffffff;
+      border: 1.5px solid #090e1a;
+      border-radius: 3px;
+      transform: translateX(-50%);
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+      transition: left 0.08s linear;
+      z-index: 3;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; height: 6px; }
+
+    .limit-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lim-field { display: flex; flex-direction: column; gap: 3px; }
+    .lim-field label { font-size: 0.66rem; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; }
+    .lim-field input[type="number"] {
+      width: 100%;
+      background: #0b1220;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 5px 8px;
+    }
+    .lim-field input[type="number"]:focus { outline: none; border-color: var(--cyan); }
+
+    .sc-diag {
+      font-size: 0.72rem;
+      line-height: 1.4;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      min-height: 44px;
+    }
+    .sc-diag.diag-warn { background: var(--amber-soft); border-color: var(--amber-border); color: #fde68a; }
+    .sc-diag.diag-crit { background: var(--red-soft); border-color: var(--red-border); color: #fecaca; }
+
+    /* ==========================================================================
+       4-STAGE IIoT PIPELINE + FFT CANVAS + MQTT JSON
+       ========================================================================== */
+    .pipeline-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 1180px) { .pipeline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .pipeline-grid { grid-template-columns: 1fr; } }
+
+    .stage-card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--green); }
+    .stage-card.st-warn::before { background: var(--amber); }
+    .stage-card.st-crit::before { background: var(--red); }
+
+    .stage-tag {
+      font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--cyan); background: var(--cyan-soft); padding: 2px 8px; border-radius: 6px; width: fit-content;
+    }
+    .stage-title { font-size: 0.92rem; font-weight: 800; color: #ffffff; }
+
+    .flow-strip {
+      display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 5px 8px; font-size: 0.68rem; font-weight: 700; color: var(--text-secondary);
+    }
+
+    .flow-track { flex: 1; height: 5px; background: #0b1220; border-radius: 999px; position: relative; overflow: hidden; }
+    .flow-pulse {
+      position: absolute; top: 0; left: -40%; width: 40%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--green)); animation: movePacket 1.5s linear infinite;
+    }
+    .flow-pulse.warn { background: linear-gradient(90deg, transparent, var(--amber)); animation-duration: 1.0s; }
+    .flow-pulse.crit { background: linear-gradient(90deg, transparent, var(--red)); animation-duration: 0.65s; }
+    @keyframes movePacket { 0% { left: -40%; } 100% { left: 100%; } }
+
+    .mini-row {
+      display: flex; justify-content: space-between; align-items: center; padding: 6px 9px;
+      border-radius: var(--radius-sm); background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 0.75rem; font-weight: 600;
+    }
+    .mini-row.warn { background: var(--amber-soft); border-color: var(--amber-border); color: #fde68a; }
+    .mini-row.crit { background: var(--red-soft); border-color: var(--red-border); color: #fecaca; }
+
+    .mono { font-family: var(--font-mono); font-weight: 700; }
+
+    .topic-pill {
+      background: #070b14; color: #38bdf8; border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.69rem; padding: 6px 8px; border-radius: 6px; word-break: break-all;
+    }
+
+    .json-box {
+      background: #070b14; border: 1px solid var(--border); color: #e2e8f0;
+      font-family: var(--font-mono); font-size: 0.69rem; line-height: 1.45;
+      padding: 10px; border-radius: var(--radius-sm); overflow-x: auto; white-space: pre-wrap; word-break: break-word; flex: 1;
+    }
+    .jk { color: #38bdf8; } .js { color: #34d399; } .jn { color: #fbbf24; } .jb { color: #f472b6; }
+
+    .canvas-wrap {
+      width: 100%; height: 138px; background: #070b14; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); position: relative; overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+    .canvas-label {
+      position: absolute; top: 5px; left: 7px; font-size: 0.65rem; font-family: var(--font-mono);
+      color: #cbd5e1; background: rgba(7, 11, 20, 0.82); padding: 2px 6px; border-radius: 4px;
+    }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      font-size: 0.67rem; font-weight: 800; padding: 3px 7px; border-radius: 6px;
+      background: var(--green-soft); color: #34d399; border: 1px solid var(--green-border);
+    }
+    .chip.warn { background: var(--amber-soft); color: #fbbf24; border-color: var(--amber-border); }
+    .chip.crit { background: var(--red-soft); color: #f87171; border-color: var(--red-border); }
+
+    /* ==========================================================================
+       HERO SECTION — WHO RECEIVED THE MESSAGE? (HITL ALERT CENTER)
+       ========================================================================== */
+    .hero-hitl {
+      background: linear-gradient(180deg, #121c30 0%, #0d1424 100%);
+      border: 2px solid var(--cyan);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-top {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .hero-title { font-size: 1.08rem; font-weight: 900; color: #ffffff; }
+
+    .roles-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 1024px) { .roles-grid { grid-template-columns: 1fr; } }
+
+    .role-card {
+      background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      padding: 15px; display: flex; flex-direction: column; gap: 12px; transition: all 0.22s ease;
+    }
+    .role-card.rc-warn { border-color: var(--amber); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18); }
+    .role-card.rc-crit { border-color: var(--red); box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25); }
+    .role-card.rc-ack { border-color: var(--green); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2); }
+
+    .rc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .rc-tier { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); }
+    .rc-name { font-size: 0.98rem; font-weight: 800; color: #ffffff; }
+    .rc-chan { font-size: 0.73rem; color: var(--text-secondary); margin-top: 2px; }
+
+    .status-pill {
+      font-size: 0.67rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    .sp-idle { background: #1e293b; color: #94a3b8; border: 1px solid var(--border-light); }
+    .sp-warn { background: var(--amber); color: #090e1a; animation: pulse 1.3s infinite; }
+    .sp-crit { background: var(--red); color: #ffffff; animation: pulse 0.95s infinite; }
+    .sp-ok { background: var(--green); color: #06101c; }
+
+    .msg-box {
+      border-radius: 10px; padding: 12px; font-size: 0.78rem; line-height: 1.5;
+      flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+    }
+    .msg-idle { background: #0b1220; border: 1px dashed var(--border-light); color: var(--text-muted); text-align: center; justify-content: center; min-height: 130px; }
+    .msg-sms { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.4); border-left: 4px solid var(--blue); color: #dbeafe; }
+    .msg-wa { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); border-left: 4px solid var(--green); color: #d1fae5; }
+    .msg-email { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); border-left: 4px solid var(--red); color: #fee2e2; }
+
+    .msg-footer {
+      display: flex; justify-content: space-between; font-size: 0.67rem; font-family: var(--font-mono);
+      opacity: 0.8; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 6px;
+    }
+
+    .rc-btns { display: flex; flex-direction: column; gap: 7px; }
+    .btn-block { width: 100%; justify-content: center; padding: 10px 12px; font-size: 0.78rem; }
+    .btn-solid-green { background: var(--green); border-color: #059669; color: #06101c; }
+    .btn-solid-red { background: var(--red); border-color: #b91c1c; color: #ffffff; }
+    .btn-disabled { opacity: 0.38; pointer-events: none; }
+
+    /* ==========================================================================
+       TAB 2: PPT TECHNO-ECONOMIC & FMEA ANALYTICS
+       ========================================================================== */
+    .analytics-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 960px) { .analytics-2col { grid-template-columns: 1fr; } }
+
+    .bar-list { display: flex; flex-direction: column; gap: 11px; }
+    .bar-item { display: flex; flex-direction: column; gap: 4px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; }
+    .bar-track {
+      height: 11px; background: #0b1220; border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+
+    .rpn-pair {
+      display: flex; flex-direction: column; gap: 4px; background: var(--bg-card);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 11px;
+    }
+    .rpn-bars { display: flex; flex-direction: column; gap: 4px; }
+    .rpn-bar-row { display: flex; align-items: center; gap: 8px; font-size: 0.7rem; font-family: var(--font-mono); }
+    .rpn-bar-row .bar-track { flex: 1; height: 8px; }
+
+    .sens-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (max-width: 720px) { .sens-grid { grid-template-columns: 1fr; } }
+
+    .sens-card {
+      background: var(--bg-card); border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      padding: 14px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .sens-card:hover { border-color: var(--cyan); }
+    .sens-card.active { border-color: var(--green); background: rgba(16, 185, 129, 0.1); }
+    .sens-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: var(--cyan); }
+    .sens-npv { font-size: 1.25rem; font-family: var(--font-mono); font-weight: 900; color: #34d399; margin: 6px 0 4px; }
+    .sens-meta { font-size: 0.74rem; color: var(--text-secondary); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.77rem; min-width: 760px; }
+    thead { background: #0b1220; color: var(--cyan); }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border); }
+    tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+    tbody tr.row-total { background: rgba(6, 182, 212, 0.12); font-weight: 800; color: #ffffff; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #ffffff;
+      border: 1px solid var(--cyan); border-left: 4px solid var(--cyan);
+      padding: 11px 16px; border-radius: var(--radius-md); font-size: 0.82rem; font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); transform: translateY(120px); opacity: 0;
+      transition: all 0.25s ease; z-index: 999; max-width: 90vw;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       HEADER & PPT VERIFIED KPI RIBBON
+       ====================================================================== -->
+  <header class="scada-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">M5.0</div>
+          <div>
+            <h1>IIoT Predictive Maintenance (Maintenance 5.0) — Digital Twin &amp; PPT Techno-Economic Simulator</h1>
+            <p>Hanshraj Thakur (Roll No: 23033105, B.Tech 4th Yr IPE) | Guide: Dr. Atul Kumar Sahu | GGV Bilaspur • 10-Machine Indian SME (192 kW)</p>
+          </div>
+        </div>
+        <div class="fleet-summary-bar" id="fleetSummaryBar"></div>
+      </div>
+
+      <!-- Verified KPIs from PPT / Excel Model -->
+      <div class="kpi-ribbon">
+        <div class="kpi-box">
+          <span class="kpi-label">Unplanned Downtime</span>
+          <span class="kpi-val v-green">-81.8%</span>
+          <span class="kpi-sub">604.0 &rarr; 109.9 hrs (494.1h saved)</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Fleet Average OEE</span>
+          <span class="kpi-val v-cyan">89.70%</span>
+          <span class="kpi-sub">Up from 81.95% (+7.76 pp)</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">FMEA Avg RPN Cut</span>
+          <span class="kpi-val v-green">-85.3%</span>
+          <span class="kpi-sub">360.7 (Critical) &rarr; 52.0 (Safe)</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">CO₂ Avoided (CEA)</span>
+          <span class="kpi-val v-cyan">36.38 T/yr</span>
+          <span class="kpi-sub">44,361 kWh/yr (181.9 T / 5 yr)</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Annual Gross Savings</span>
+          <span class="kpi-val v-amber">₹34.65 L/yr</span>
+          <span class="kpi-sub">CAPEX ₹5.35L | OPEX ₹0.95L</span>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Payback &amp; 5-Yr NPV</span>
+          <span class="kpi-val v-green">1.9 Mos</span>
+          <span class="kpi-sub">NPV ₹122.42L | IRR 630% | 23.88x</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================
+       NAVIGATION TABS + LIVE SESSION IMPACT COUNTER
+       ====================================================================== -->
+  <nav class="nav-bar">
+    <div class="tab-group">
+      <button class="tab-btn active" id="tabBtnSim" onclick="switchTab('sim')">🎛️ Live Dual-Limit &amp; HITL Simulator</button>
+      <button class="tab-btn" id="tabBtnPpt" onclick="switchTab('ppt')">📊 PPT Techno-Economic, FMEA &amp; DCF Analytics</button>
+    </div>
+    <div class="live-savings-badge" id="liveSessionBadge">
+      Live Demo Impact: 0 HITL Fixes | ₹0 Emergency Cost Avoided | 0.0 hrs Protected
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ====================================================================
+         TAB 1: LIVE DUAL-LIMIT & HITL SIMULATOR
+         ==================================================================== -->
+    <div class="tab-view active" id="viewSim">
+      <!-- 10-MACHINE FLEET SELECTOR + PER-MACHINE PPT STATS -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">🏭 10-Machine Indian SME Fleet Selector (PPT Verified Benchmarks)</h2>
+          <span class="panel-sub" id="activeMachineInfo">Selected: CNC-01</span>
+        </div>
+        <div class="fleet-grid" id="fleetGrid"></div>
+        <div class="machine-ppt-strip" id="machinePptStrip"></div>
+      </section>
+
+      <!-- FAULT PRESETS + DUAL-LIMIT SENSOR PANEL -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">🎛️ Dual-Limit Criteria Control Panel (Lower Limit — Safe Band — Upper Limit)</h2>
+          <span class="panel-sub">Breaching EITHER Lower Limit (&lt; Min) OR Upper Limit (&gt; Max) triggers exact diagnosis &amp; HITL alert</span>
+        </div>
+
+        <div class="preset-groups">
+          <div class="preset-box">
+            <div class="preset-box-title t-norm">✓ Healthy Baseline</div>
+            <div class="btn-wrap">
+              <button class="btn btn-green" onclick="applyPreset('normal')">✓ Reset All 10 Machines Normal</button>
+            </div>
+          </div>
+
+          <div class="preset-box">
+            <div class="preset-box-title t-high">⬆️ Upper Limit Breach Presets (&gt; Max)</div>
+            <div class="btn-wrap">
+              <button class="btn btn-red" onclick="applyPreset('high_vib')">🚨 Spindle Bearing (High Vib)</button>
+              <button class="btn btn-red" onclick="applyPreset('high_temp_curr')">🔥 Motor Overheat (High Temp+A)</button>
+              <button class="btn btn-red" onclick="applyPreset('high_press')">💥 Over-Pressure (High Bar)</button>
+            </div>
+          </div>
+
+          <div class="preset-box">
+            <div class="preset-box-title t-low">⬇️ Lower Limit Breach Presets (&lt; Min)</div>
+            <div class="btn-wrap">
+              <button class="btn btn-red" onclick="applyPreset('low_vib')">🔌 Sensor Detached (Low Vib)</button>
+              <button class="btn btn-amber" onclick="applyPreset('low_press')">💧 Hydraulic Leak (Low Bar)</button>
+              <button class="btn btn-red" onclick="applyPreset('low_flow')">🌀 Coolant Blockage (Low Flow)</button>
+              <button class="btn btn-amber" onclick="applyPreset('low_curr')">⚙️ Broken Tool (Low Current)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sensors-grid" id="sensorsGrid"></div>
+      </section>
+
+      <!-- 4-STAGE IIoT PIPELINE -->
+      <section class="pipeline-grid" aria-label="4-Stage IIoT Architecture">
+        <article class="stage-card" id="stage1">
+          <span class="stage-tag">Stage 1</span>
+          <h3 class="stage-title">COTS Sensors &amp; Dual-Limit Check</h3>
+          <div id="stage1List" style="display:flex;flex-direction:column;gap:6px;flex:1;"></div>
+          <div class="flow-strip">
+            <span>Min/Max Check</span>
+            <div class="flow-track"><div class="flow-pulse" id="pulse1"></div></div>
+            <span>ESP32</span>
+          </div>
+        </article>
+
+        <article class="stage-card" id="stage2">
+          <span class="stage-tag">Stage 2</span>
+          <h3 class="stage-title">ESP32 / ARM Edge Gateway (MQTT)</h3>
+          <div class="topic-pill" id="mqttTopic">factory/m50/CNC-01/telemetry</div>
+          <pre class="json-box" id="jsonPayload"></pre>
+          <div class="flow-strip">
+            <span>MQTT QoS 1</span>
+            <div class="flow-track"><div class="flow-pulse" id="pulse2"></div></div>
+            <span>Node-RED</span>
+          </div>
+        </article>
+
+        <article class="stage-card" id="stage3">
+          <span class="stage-tag">Stage 3</span>
+          <h3 class="stage-title">Node-RED Engine &amp; FFT Spectrum</h3>
+          <div class="canvas-wrap">
+            <canvas id="fftCanvas"></canvas>
+            <div class="canvas-label" id="fftLabel">FFT Vibration Spectrum</div>
+          </div>
+          <div class="chip-wrap" id="ruleChips"></div>
+          <div class="flow-strip">
+            <span>Dual-Limit Rules</span>
+            <div class="flow-track"><div class="flow-pulse" id="pulse3"></div></div>
+            <span>HITL Router</span>
+          </div>
+        </article>
+
+        <article class="stage-card" id="stage4">
+          <span class="stage-tag">Stage 4</span>
+          <h3 class="stage-title">HITL Alert Router</h3>
+          <div class="topic-pill" id="alertTopic">factory/m50/CNC-01/hitl_alert</div>
+          <div style="display:flex;flex-direction:column;gap:7px;flex:1;">
+            <div class="mini-row" id="rtOp"><span>👷 Shop Operator (HMI/SMS)</span><span id="rtOpSt">STANDBY</span></div>
+            <div class="mini-row" id="rtEng"><span>🔧 Maint. Engineer (WhatsApp)</span><span id="rtEngSt">STANDBY</span></div>
+            <div class="mini-row" id="rtMgr"><span>👔 Plant Manager (Email/SMS)</span><span id="rtMgrSt">NO ALERT</span></div>
+          </div>
+          <div class="flow-strip">
+            <span>Tiered Dispatch</span>
+            <div class="flow-track"><div class="flow-pulse" id="pulse4"></div></div>
+            <span>Humans</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- HERO SECTION — WHO RECEIVED THE MESSAGE? -->
+      <section class="hero-hitl" aria-label="HITL Multi-Role Notification Center">
+        <div class="hero-top">
+          <div>
+            <h2 class="hero-title">📩 WHO RECEIVED THE MESSAGE? — HITL Multi-Role Notification &amp; Escalation Center</h2>
+            <p class="panel-sub">Shows exact breach direction (UPPER / LOWER LIMIT), value vs safe band, FMEA RPN context &amp; ₹18,000 vs ₹7,500 cost impact.</p>
+          </div>
+          <span id="heroSummary" class="status-pill sp-idle">ALL SENSORS INSIDE SAFE BAND</span>
+        </div>
+
+        <div class="roles-grid">
+          <!-- TIER 1: OPERATOR -->
+          <div class="role-card" id="cardOp">
+            <div class="rc-head">
+              <div>
+                <div class="rc-tier">Tier 1 • Shop-Floor Operator</div>
+                <div class="rc-name">Ramesh Kumar</div>
+                <div class="rc-chan">📱 Shop-Floor HMI / SMS (+91-98XXX-XX102)</div>
+              </div>
+              <span class="status-pill sp-idle" id="badgeOp">STANDBY</span>
+            </div>
+            <div class="msg-box msg-idle" id="msgOp">
+              <div>All sensors within Lower–Upper Safe Band. No alert sent.</div>
+            </div>
+            <div class="rc-btns">
+              <button class="btn btn-block btn-cyan btn-disabled" id="btnOpAck" onclick="acknowledgeOperator()">
+                ✓ Acknowledge Alert (Operator)
+              </button>
+            </div>
+          </div>
+
+          <!-- TIER 2: MAINTENANCE ENGINEER -->
+          <div class="role-card" id="cardEng">
+            <div class="rc-head">
+              <div>
+                <div class="rc-tier">Tier 2 • Maintenance Engineer</div>
+                <div class="rc-name">Vikram Singh</div>
+                <div class="rc-chan">💬 WhatsApp Business (+91-98XXX-XX205)</div>
+              </div>
+              <span class="status-pill sp-idle" id="badgeEng">STANDBY</span>
+            </div>
+            <div class="msg-box msg-idle" id="msgEng">
+              <div>No active Upper or Lower Limit breach. WhatsApp on standby.</div>
+            </div>
+            <div class="rc-btns">
+              <button class="btn btn-block btn-solid-green btn-disabled" id="btnEngFix" onclick="approveEngineerFix()">
+                ✅ Approve &amp; Execute HITL Fix (Save ₹10,500)
+              </button>
+              <button class="btn btn-block btn-red btn-disabled" id="btnManualEsc" onclick="manualEscalate()">
+                ⬆️ Manual Escalate to Plant Manager
+              </button>
+            </div>
+          </div>
+
+          <!-- TIER 3: PLANT MANAGER -->
+          <div class="role-card" id="cardMgr">
+            <div class="rc-head">
+              <div>
+                <div class="rc-tier">Tier 3 • Plant Manager</div>
+                <div class="rc-name">Rajesh Sharma</div>
+                <div class="rc-chan">📧 Priority Email / Escalation SMS (manager@smeplant.in)</div>
+              </div>
+              <span class="status-pill sp-idle" id="badgeMgr">NO MESSAGE</span>
+            </div>
+            <div class="msg-box msg-idle" id="msgMgr">
+              <div><strong>NO MESSAGE SENT — Anti-Alert Fatigue</strong><br />Manager is notified only on CRITICAL Upper/Lower breaches or Manual Escalation.</div>
+            </div>
+            <div class="rc-btns">
+              <button class="btn btn-block btn-solid-red btn-disabled" id="btnMgrBudget" onclick="approveManagerBudget()">
+                💰 Approve Planned Maintenance Budget (₹7,500)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE AUDIT LOG TABLE -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📋 Live Event &amp; Message Audit Log</h2>
+            <p class="panel-sub">Real-time record of every Upper/Lower Limit breach, dispatched message, and HITL action</p>
+          </div>
+          <button class="btn" onclick="clearAuditLog()">🗑️ Clear Log</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Machine ID</th>
+                <th>Breach Type</th>
+                <th>Recipient Role</th>
+                <th>Channel</th>
+                <th>Message Summary</th>
+              </tr>
+            </thead>
+            <tbody id="auditBody">
+              <tr>
+                <td class="mono">--:--:--</td>
+                <td><strong>FLEET</strong></td>
+                <td><span class="chip">NORMAL</span></td>
+                <td>System</td>
+                <td>Init</td>
+                <td>Dual-Limit (Min/Max) Maintenance 5.0 Digital Twin ready with full PPT/Excel data.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ====================================================================
+         TAB 2: PPT TECHNO-ECONOMIC, FMEA & DCF ANALYTICS
+         ==================================================================== -->
+    <div class="tab-view" id="viewPpt">
+      <!-- FMEA & 4-STREAM SAVINGS -->
+      <section class="analytics-2col">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">🛡️ Module 2: FMEA Risk Reduction (Avg RPN 360.7 &rarr; 52.0)</h2>
+            <span class="panel-sub">-85.3% Risk Cut Across 6 Critical Modes</span>
+          </div>
+          <div class="bar-list" id="fmeaChart"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">💰 Module 3: 4-Stream Annual Gross Savings (₹34,65,451/yr)</h2>
+            <span class="panel-sub">81.2% Maintenance/Uptime + 18.9% Green/Quality</span>
+          </div>
+          <div class="bar-list" id="savingsChart"></div>
+          <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border);">
+            <h3 style="font-size:0.8rem;color:var(--cyan);text-transform:uppercase;margin-bottom:8px;">CAPEX Bill of Materials (Total = ₹5,35,000 | ₹53.5k / Machine)</h3>
+            <div class="bar-list" id="capexChart"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5-YEAR DCF & ±20% SENSITIVITY -->
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">📈 Module 4: 5-Year DCF &amp; ±20% Sensitivity Stress Test (WACC = 10%)</h2>
+            <p class="panel-sub">Click any scenario below to inspect its live 5-Year Discounted Cash Flow table</p>
+          </div>
+          <span class="summary-pill sp-green" id="sensVerdictPill">Base Case: NPV ₹122.42L | Payback 1.9 Mos | IRR 630%</span>
+        </div>
+
+        <div class="sens-grid">
+          <div class="sens-card" id="scCons" onclick="setSensitivity('cons')">
+            <div class="sens-title">Conservative (-20% Savings)</div>
+            <div class="sens-npv">₹96.14 Lakhs</div>
+            <div class="sens-meta">Net CF: ₹26,77,361/yr • Payback: <strong>2.4 Months</strong> (0.20 Yr)</div>
+          </div>
+          <div class="sens-card active" id="scBase" onclick="setSensitivity('base')">
+            <div class="sens-title">Base Case (Expected PPT Model)</div>
+            <div class="sens-npv">₹122.42 Lakhs</div>
+            <div class="sens-meta">Net CF: ₹33,70,451/yr • Payback: <strong>1.9 Months</strong> • BCR: 23.88x</div>
+          </div>
+          <div class="sens-card" id="scOpt" onclick="setSensitivity('opt')">
+            <div class="sens-title">Optimistic (+20% Savings)</div>
+            <div class="sens-npv">₹148.69 Lakhs</div>
+            <div class="sens-meta">Net CF: ₹40,63,542/yr • Payback: <strong>1.6 Months</strong> (0.13 Yr)</div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Initial CAPEX (₹)</th>
+                <th>Gross Savings (₹)</th>
+                <th>Annual OPEX (₹)</th>
+                <th>Net Cash Flow (₹)</th>
+                <th>Discount Factor (10%)</th>
+                <th>Present Value (₹)</th>
+                <th>Cumulative CF (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="dcfTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 10-MACHINE FULL RELIABILITY, OEE & CO2 TABLE -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">⚙️ Module 1 &amp; 3: Complete 10-Machine Fleet Table (PPT &amp; Excel Model)</h2>
+          <span class="panel-sub">4,800 hrs/yr • 65% Load Factor • 7.5% PdM Energy Gain • CEA India 0.82 kg CO₂/kWh</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Machine ID &amp; Type</th>
+                <th>Power (kW)</th>
+                <th>Base Fail / PdM</th>
+                <th>Base DT &rarr; PdM DT</th>
+                <th>DT Saved (Hr)</th>
+                <th>Base OEE &rarr; PdM OEE</th>
+                <th>Energy Saved (kWh)</th>
+                <th>CO₂ Avoided (T/yr)</th>
+              </tr>
+            </thead>
+            <tbody id="fleetTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. VERIFIED PPT / EXCEL DATASET (10 MACHINES + FMEA + SAVINGS + CAPEX)
+       ========================================================================== */
+    const FLEET = [
+      { id: "CNC-01", type: "CNC Turning", power: 15, bay: "Turning Bay", bf: 14, bmttr: 4.5, pf: 5, pmttr: 2.2 },
+      { id: "CNC-02", type: "CNC Turning", power: 15, bay: "Turning Bay", bf: 12, bmttr: 4.0, pf: 4, pmttr: 2.0 },
+      { id: "CNC-03", type: "CNC Turning", power: 15, bay: "Turning Bay", bf: 15, bmttr: 5.0, pf: 6, pmttr: 2.5 },
+      { id: "CNC-04", type: "CNC Turning", power: 15, bay: "Turning Bay", bf: 11, bmttr: 4.0, pf: 4, pmttr: 2.0 },
+      { id: "VMC-01", type: "VMC Milling", power: 22, bay: "Milling Bay", bf: 16, bmttr: 5.5, pf: 6, pmttr: 2.8 },
+      { id: "VMC-02", type: "VMC Milling", power: 22, bay: "Milling Bay", bf: 14, bmttr: 5.0, pf: 5, pmttr: 2.5 },
+      { id: "VMC-03", type: "VMC Milling", power: 22, bay: "Milling Bay", bf: 13, bmttr: 4.5, pf: 5, pmttr: 2.2 },
+      { id: "HYD-01", type: "Hydraulic Press", power: 18, bay: "Press Shop", bf: 10, bmttr: 6.0, pf: 4, pmttr: 3.0 },
+      { id: "HYD-02", type: "Hydraulic Press", power: 18, bay: "Press Shop", bf: 9,  bmttr: 5.5, pf: 3, pmttr: 2.8 },
+      { id: "CMP-01", type: "Screw Compressor", power: 30, bay: "Utility Room", bf: 12, bmttr: 4.0, pf: 4, pmttr: 1.8 }
+    ].map(m => {
+      const bdt = m.bf * m.bmttr;
+      const pdt = m.pf * m.pmttr;
+      const dtSaved = bdt - pdt;
+      const bmtbf = (4800 - bdt) / m.bf;
+      const pmtbf = (4800 - pdt) / m.pf;
+      const boee = (bmtbf / (bmtbf + m.bmttr)) * 0.86 * 0.965 * 100;
+      const poee = (pmtbf / (pmtbf + m.pmttr)) * 0.91 * 0.988 * 100;
+      const baseEnergy = (m.power * 0.65) * (4800 - bdt);
+      const energySaved = baseEnergy * 0.075;
+      const co2Avoided = (energySaved * 0.82) / 1000;
+      return { ...m, bdt, pdt, dtSaved, bmtbf, pmtbf, boee, poee, energySaved, co2Avoided };
+    });
+
+    const FMEA_DATA = [
+      { mode: "CNC Spindle Bearing (MEMS Vib)", base: 504, pdm: 54, cut: "89.3%" },
+      { mode: "Screw Air Compressor (IR + Power)", base: 392, pdm: 42, cut: "89.3%" },
+      { mode: "CNC Cutting Tool (Acoustic + CT)", base: 392, pdm: 84, cut: "78.6%" },
+      { mode: "Main Drive Motor (PT100 + CT)", base: 336, pdm: 48, cut: "85.7%" },
+      { mode: "Hydraulic Power Pack (Pressure)", base: 288, pdm: 48, cut: "83.3%" },
+      { mode: "Coolant Pump Unit (Flow + Current)", base: 252, pdm: 36, cut: "85.7%" }
+    ];
+
+    const SAVINGS_STREAMS = [
+      { name: "1. Emergency Repair & Spares", val: 1923000, pct: 55.5, color: "#06b6d4" },
+      { name: "2. Unplanned Downtime Avoided (494.1h)", val: 889380, pct: 25.7, color: "#10b981" },
+      { name: "3. Electricity Efficiency (44,361 kWh)", val: 377071, pct: 10.9, color: "#3b82f6" },
+      { name: "4. Scrap & Rework Cut (3.5% -> 1.2%)", val: 276000, pct: 8.0, color: "#f59e0b" }
+    ];
+
+    const CAPEX_BOM = [
+      { name: "PdM Software, ML & Dashboard", val: 180000, pct: 33.6 },
+      { name: "Tri-Axial Vibration + Temp Sensors (×10)", val: 140000, pct: 26.2 },
+      { name: "Installation & Maintenance 5.0 Upskilling", val: 120000, pct: 22.4 },
+      { name: "ESP32/ARM Industrial Edge Gateways (×2)", val: 50000, pct: 9.3 },
+      { name: "Smart 3-Phase CT Power Meters (×10)", val: 45000, pct: 8.4 }
+    ];
+
+    const SENSOR_SPECS = [
+      {
+        key: "vib", name: "Vibration", unit: "mm/s RMS",
+        absMin: 0, absMax: 7.0, step: 0.1,
+        defVal: 1.8, defLow: 0.5, defHigh: 3.5,
+        critLow: 0.2, critHigh: 4.5,
+        fmeaHigh: "Spindle Bearing Seizure (FMEA RPN 504 -> 54)",
+        fmeaLow: "Sensor Detached / Unplanned Stall (Blind-Spot Risk)",
+        highDiag: "HIGH VIBRATION: Bearing spalling, spindle imbalance, or shaft misalignment.",
+        highAct: "Run FFT peak check & schedule planned bearing swap.",
+        lowDiag: "LOW VIBRATION / ZERO SIGNAL: MEMS sensor detached, loose cable, or unexpected spindle stall.",
+        lowAct: "Inspect sensor mount, wiring continuity & spindle drive."
+      },
+      {
+        key: "temp", name: "Temperature", unit: "°C",
+        absMin: 10, absMax: 100, step: 1,
+        defVal: 48, defLow: 35, defHigh: 65,
+        critLow: 20, critHigh: 75,
+        fmeaHigh: "Motor Winding Overheating (FMEA RPN 336 -> 48)",
+        fmeaLow: "Cold-Start Oil Viscosity / PT100 Open-Circuit",
+        highDiag: "OVERHEATING: Motor winding overload, lubrication breakdown, or cooling failure.",
+        highAct: "Reduce load, check oil cooler & inspect windings.",
+        lowDiag: "UNDER-TEMP / COLD OIL: Oil too viscous (cold-start wear risk) or PT100 open-circuit fault.",
+        lowAct: "Run warm-up cycle & verify PT100 sensor probe."
+      },
+      {
+        key: "curr", name: "Motor Current", unit: "Amps",
+        absMin: 0, absMax: 35, step: 0.5,
+        defVal: 14.5, defLow: 8, defHigh: 22,
+        critLow: 3, critHigh: 26,
+        fmeaHigh: "Cutting Tool Chatter / Jam (FMEA RPN 392 -> 84)",
+        fmeaLow: "Belt Slippage / Broken Tool Air-Cutting",
+        highDiag: "OVER-CURRENT: Cutting tool chatter, mechanical jam, or heavy overload.",
+        highAct: "Slow feed rate, inspect cutting tool & drive overload.",
+        lowDiag: "UNDER-CURRENT / NO-LOAD: Drive belt slippage, broken tool (air-cutting), or phase loss.",
+        lowAct: "Check belt tension, tool integrity & 3-phase power."
+      },
+      {
+        key: "press", name: "Hydraulic Pressure", unit: "Bar",
+        absMin: 50, absMax: 200, step: 1,
+        defVal: 135, defLow: 110, defHigh: 160,
+        critLow: 85, critHigh: 175,
+        fmeaHigh: "Relief Valve Jam / Hose Burst Hazard",
+        fmeaLow: "Hydraulic Seal Leak & Drop (FMEA RPN 288 -> 48)",
+        highDiag: "OVER-PRESSURE: Relief valve jammed or line blockage — hose burst hazard!",
+        highAct: "Relieve system pressure & inspect relief valve immediately.",
+        lowDiag: "LOW PRESSURE: Hydraulic seal leak, pump wear, or low reservoir oil.",
+        lowAct: "Check seal leak, top up hydraulic oil & plan seal-kit replacement."
+      },
+      {
+        key: "flow", name: "Coolant Flow", unit: "LPM",
+        absMin: 0, absMax: 35, step: 0.5,
+        defVal: 17.0, defLow: 12, defHigh: 22,
+        critLow: 7, critHigh: 28,
+        fmeaHigh: "Coolant Hose Rupture / Bypass Stuck Open",
+        fmeaLow: "Coolant Pump Blockage (FMEA RPN 252 -> 36)",
+        highDiag: "EXCESS FLOW / LINE RUPTURE: Nozzle burst, hose rupture, or bypass valve stuck open.",
+        highAct: "Inspect coolant hoses/nozzles & throttle valve.",
+        lowDiag: "LOW FLOW / BLOCKAGE: Clogged coolant filter, pump cavitation, or dry-run hazard.",
+        lowAct: "Clean coolant filter, check sump level & inspect pump."
+      }
+    ];
+
+    const states = {};
+    FLEET.forEach(m => {
+      const vals = {}, low = {}, high = {};
+      SENSOR_SPECS.forEach(s => { vals[s.key] = s.defVal; low[s.key] = s.defLow; high[s.key] = s.defHigh; });
+      states[m.id] = { vals, low, high, opAck: false, mgrEsc: false, mgrApproved: false, lastSig: "" };
+    });
+
+    let activeId = "CNC-01";
+    let auditLogs = [];
+    let sessionFixes = 0;
+    let sessionCostSaved = 0;
+    let sessionHoursProtected = 0;
+    let activeSensitivity = "base";
+
+    /* ==========================================================================
+       2. TAB SWITCHING & DUAL-LIMIT ENGINE
+       ========================================================================== */
+    function switchTab(tab) {
+      document.getElementById("tabBtnSim").classList.toggle("active", tab === "sim");
+      document.getElementById("tabBtnPpt").classList.toggle("active", tab === "ppt");
+      document.getElementById("viewSim").classList.toggle("active", tab === "sim");
+      document.getElementById("viewPpt").classList.toggle("active", tab === "ppt");
+      if (tab === "sim") resizeCanvas();
+    }
+
+    function evaluateMachine(id) {
+      const st = states[id];
+      const breaches = [];
+      let hasUpper = false, hasLower = false, severity = "NORMAL";
+
+      SENSOR_SPECS.forEach(spec => {
+        const v = st.vals[spec.key];
+        const lo = st.low[spec.key];
+        const hi = st.high[spec.key];
+
+        if (v > hi) {
+          hasUpper = true;
+          const isCrit = v >= spec.critHigh || v >= hi + (spec.absMax - hi) * 0.45;
+          const lvl = isCrit ? "CRITICAL" : "WARNING";
+          if (lvl === "CRITICAL") severity = "CRITICAL";
+          else if (severity !== "CRITICAL") severity = "WARNING";
+          breaches.push({
+            key: spec.key, name: spec.name, unit: spec.unit, value: v, low: lo, high: hi,
+            direction: "UPPER_LIMIT", level: lvl, diagnosis: spec.highDiag, action: spec.highAct, fmea: spec.fmeaHigh
+          });
+        } else if (v < lo) {
+          hasLower = true;
+          const isCrit = v <= spec.critLow;
+          const lvl = isCrit ? "CRITICAL" : "WARNING";
+          if (lvl === "CRITICAL") severity = "CRITICAL";
+          else if (severity !== "CRITICAL") severity = "WARNING";
+          breaches.push({
+            key: spec.key, name: spec.name, unit: spec.unit, value: v, low: lo, high: hi,
+            direction: "LOWER_LIMIT", level: lvl, diagnosis: spec.lowDiag, action: spec.lowAct, fmea: spec.fmeaLow
+          });
+        }
+      });
+
+      let breachDirection = "NONE";
+      if (hasUpper && hasLower) breachDirection = "BOTH";
+      else if (hasUpper) breachDirection = "UPPER_LIMIT";
+      else if (hasLower) breachDirection = "LOWER_LIMIT";
+
+      return {
+        severity,
+        breachDirection,
+        breaches,
+        faultDiagnosis: breaches.length ? breaches.map(b => b.diagnosis).join(" | ") : "All 5 sensors operating inside Lower–Upper Safe Band.",
+        recommendedAction: breaches.length ? breaches.map(b => b.action).join(" | ") : "No maintenance intervention required.",
+        fmeaContext: breaches.length ? breaches.map(b => b.fmea).join(" | ") : "Normal Baseline (Safe Zone)"
+      };
+    }
+
+    /* ==========================================================================
+       3. BUILD SENSOR CARDS & PPT ANALYTICS TAB
+       ========================================================================== */
+    function buildSensorCards() {
+      document.getElementById("sensorsGrid").innerHTML = SENSOR_SPECS.map(s => `
+        <div class="sensor-card" id="card_${s.key}">
+          <div class="sc-head">
+            <span class="sc-name">${s.name}</span>
+            <span class="sc-badge sb-safe" id="badge_${s.key}">SAFE</span>
+          </div>
+          <div class="sc-value-row">
+            <span class="sc-live-val" id="val_${s.key}">${s.defVal} ${s.unit}</span>
+            <span class="sc-band-label" id="bandTxt_${s.key}">Safe: ${s.defLow}–${s.defHigh}</span>
+          </div>
+          <div class="band-bar-wrap">
+            <div class="band-zone bz-low" id="zLow_${s.key}"></div>
+            <div class="band-zone bz-safe" id="zSafe_${s.key}"></div>
+            <div class="band-zone bz-high" id="zHigh_${s.key}"></div>
+            <div class="band-pin" id="pin_${s.key}"></div>
+          </div>
+          <input type="range" id="sl_${s.key}" min="${s.absMin}" max="${s.absMax}" step="${s.step}" value="${s.defVal}" />
+          <div class="limit-inputs">
+            <div class="lim-field">
+              <label for="lo_${s.key}">Lower Limit (Min)</label>
+              <input type="number" id="lo_${s.key}" step="${s.step}" value="${s.defLow}" />
+            </div>
+            <div class="lim-field">
+              <label for="hi_${s.key}">Upper Limit (Max)</label>
+              <input type="number" id="hi_${s.key}" step="${s.step}" value="${s.defHigh}" />
+            </div>
+          </div>
+          <div class="sc-diag" id="diag_${s.key}">Inside Safe Operating Band.</div>
+        </div>
+      `).join("");
+
+      SENSOR_SPECS.forEach(s => {
+        document.getElementById(`sl_${s.key}`).addEventListener("input", e => {
+          states[activeId].vals[s.key] = parseFloat(e.target.value);
+          renderAll(true);
+        });
+        document.getElementById(`lo_${s.key}`).addEventListener("input", e => {
+          const num = parseFloat(e.target.value);
+          if (!isNaN(num) && num < states[activeId].high[s.key]) {
+            states[activeId].low[s.key] = num;
+            renderAll(true);
+          }
+        });
+        document.getElementById(`hi_${s.key}`).addEventListener("input", e => {
+          const num = parseFloat(e.target.value);
+          if (!isNaN(num) && num > states[activeId].low[s.key]) {
+            states[activeId].high[s.key] = num;
+            renderAll(true);
+          }
+        });
+      });
+    }
+
+    function buildPptAnalytics() {
+      // 1. FMEA RPN Bars
+      document.getElementById("fmeaChart").innerHTML = FMEA_DATA.map(f => `
+        <div class="rpn-pair">
+          <div class="bar-head"><span>${f.mode}</span><span style="color:#34d399;">-${f.cut}</span></div>
+          <div class="rpn-bars">
+            <div class="rpn-bar-row">
+              <span style="width:62px;color:#f87171;">Base ${f.base}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${(f.base / 520) * 100}%;background:#ef4444;"></div></div>
+            </div>
+            <div class="rpn-bar-row">
+              <span style="width:62px;color:#34d399;">PdM  ${f.pdm}</span>
+              <div class="bar-track"><div class="bar-fill" style="width:${(f.pdm / 520) * 100}%;background:#10b981;"></div></div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      // 2. 4-Stream Savings Bars
+      document.getElementById("savingsChart").innerHTML = SAVINGS_STREAMS.map(s => `
+        <div class="bar-item">
+          <div class="bar-head"><span>${s.name}</span><span class="mono">₹${s.val.toLocaleString("en-IN")} (${s.pct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${s.pct}%;background:${s.color};"></div></div>
+        </div>
+      `).join("");
+
+      // 3. CAPEX BOM Bars
+      document.getElementById("capexChart").innerHTML = CAPEX_BOM.map(c => `
+        <div class="bar-item">
+          <div class="bar-head"><span>${c.name}</span><span class="mono">₹${c.val.toLocaleString("en-IN")} (${c.pct}%)</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${c.pct * 2.5}%;background:#38bdf8;"></div></div>
+        </div>
+      `).join("");
+
+      // 4. 10-Machine Fleet Table
+      let sumPwr = 0, sumBf = 0, sumPf = 0, sumBdt = 0, sumPdt = 0, sumDtS = 0, sumEn = 0, sumCo2 = 0, sumBoee = 0, sumPoee = 0;
+      let rows = FLEET.map(m => {
+        sumPwr += m.power; sumBf += m.bf; sumPf += m.pf; sumBdt += m.bdt; sumPdt += m.pdt;
+        sumDtS += m.dtSaved; sumEn += m.energySaved; sumCo2 += m.co2Avoided;
+        sumBoee += m.boee; sumPoee += m.poee;
+        return `
+          <tr>
+            <td><strong>${m.id}</strong> — ${m.type}</td>
+            <td class="mono">${m.power.toFixed(1)}</td>
+            <td class="mono">${m.bf} &rarr; <span style="color:#34d399;">${m.pf}</span></td>
+            <td class="mono">${m.bdt.toFixed(1)}h &rarr; <span style="color:#34d399;">${m.pdt.toFixed(1)}h</span></td>
+            <td class="mono" style="color:#34d399;">${m.dtSaved.toFixed(1)} h</td>
+            <td class="mono">${m.boee.toFixed(2)}% &rarr; <span style="color:#22d3ee;">${m.poee.toFixed(2)}%</span></td>
+            <td class="mono">${Math.round(m.energySaved).toLocaleString("en-IN")}</td>
+            <td class="mono">${m.co2Avoided.toFixed(2)} T</td>
+          </tr>
+        `;
+      }).join("");
+
+      rows += `
+        <tr class="row-total">
+          <td>FLEET TOTAL / AVERAGE (10 MACHINES)</td>
+          <td class="mono">${sumPwr.toFixed(1)} kW</td>
+          <td class="mono">${sumBf} &rarr; ${sumPf} (-63.5%)</td>
+          <td class="mono">${sumBdt.toFixed(1)}h &rarr; ${sumPdt.toFixed(1)}h</td>
+          <td class="mono" style="color:#34d399;">${sumDtS.toFixed(1)} h (-81.8%)</td>
+          <td class="mono">${(sumBoee / 10).toFixed(2)}% &rarr; ${(sumPoee / 10).toFixed(2)}%</td>
+          <td class="mono">${Math.round(sumEn).toLocaleString("en-IN")} kWh</td>
+          <td class="mono">${sumCo2.toFixed(2)} T/yr</td>
+        </tr>
+      `;
+      document.getElementById("fleetTableBody").innerHTML = rows;
+      setSensitivity("base");
+    }
+
+    function setSensitivity(mode) {
+      activeSensitivity = mode;
+      document.getElementById("scCons").classList.toggle("active", mode === "cons");
+      document.getElementById("scBase").classList.toggle("active", mode === "base");
+      document.getElementById("scOpt").classList.toggle("active", mode === "opt");
+
+      const mult = mode === "cons" ? 0.8 : (mode === "opt" ? 1.2 : 1.0);
+      const gross = Math.round(3465451 * mult);
+      const opex = -95000;
+      const capex = 535000;
+      const netCf = gross + opex;
+      const paybackMos = ((capex / netCf) * 12).toFixed(1);
+
+      let cum = -capex;
+      let totalPv = -capex;
+      let html = `
+        <tr>
+          <td><strong>Year 0</strong></td>
+          <td class="mono" style="color:#f87171;">-₹${capex.toLocaleString("en-IN")}</td>
+          <td class="mono">₹0</td>
+          <td class="mono">₹0</td>
+          <td class="mono" style="color:#f87171;">-₹${capex.toLocaleString("en-IN")}</td>
+          <td class="mono">1.000</td>
+          <td class="mono" style="color:#f87171;">-₹${capex.toLocaleString("en-IN")}</td>
+          <td class="mono" style="color:#f87171;">-₹${capex.toLocaleString("en-IN")}</td>
+        </tr>
+      `;
+
+      for (let yr = 1; yr <= 5; yr++) {
+        const df = 1 / Math.pow(1.10, yr);
+        const pv = Math.round(netCf * df);
+        cum += netCf;
+        totalPv += pv;
+        html += `
+          <tr>
+            <td><strong>Year ${yr}</strong></td>
+            <td class="mono">₹0</td>
+            <td class="mono">₹${gross.toLocaleString("en-IN")}</td>
+            <td class="mono">-₹95,000</td>
+            <td class="mono" style="color:#34d399;">₹${netCf.toLocaleString("en-IN")}</td>
+            <td class="mono">${df.toFixed(3)}</td>
+            <td class="mono" style="color:#22d3ee;">₹${pv.toLocaleString("en-IN")}</td>
+            <td class="mono">₹${cum.toLocaleString("en-IN")}</td>
+          </tr>
+        `;
+      }
+
+      const bcr = ((totalPv + capex) / capex).toFixed(2);
+      html += `
+        <tr class="row-total">
+          <td colspan="6">5-YEAR NET PRESENT VALUE (NPV @ 10% WACC) | SIMPLE PAYBACK = ${paybackMos} MONTHS | BCR = ${bcr}x</td>
+          <td class="mono" style="color:#34d399;">₹${totalPv.toLocaleString("en-IN")}</td>
+          <td class="mono">₹${cum.toLocaleString("en-IN")}</td>
+        </tr>
+      `;
+      document.getElementById("dcfTableBody").innerHTML = html;
+
+      const lbl = mode === "cons" ? "Conservative (-20%)" : (mode === "opt" ? "Optimistic (+20%)" : "Base Case");
+      document.getElementById("sensVerdictPill").textContent =
+        `${lbl}: NPV ₹${(totalPv / 100000).toFixed(2)}L | Payback ${paybackMos} Mos | BCR ${bcr}x`;
+    }
+
+    /* ==========================================================================
+       4. MAIN RENDER FUNCTION (TAB 1)
+       ========================================================================== */
+    function renderAll(recordAudit = true) {
+      const meta = FLEET.find(m => m.id === activeId);
+      const st = states[activeId];
+      const res = evaluateMachine(activeId);
+      const nowStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+      // Fleet Selector & Summary
+      let nCount = 0, wCount = 0, cCount = 0;
+      document.getElementById("fleetGrid").innerHTML = FLEET.map(m => {
+        const ev = evaluateMachine(m.id);
+        if (ev.severity === "CRITICAL") cCount++;
+        else if (ev.severity === "WARNING") wCount++;
+        else nCount++;
+        const activeCls = m.id === activeId ? "active" : "";
+        const stCls = ev.severity === "CRITICAL" ? "st-crit" : ev.severity === "WARNING" ? "st-warn" : "";
+        const dotCls = ev.severity === "CRITICAL" ? "dot-red" : ev.severity === "WARNING" ? "dot-amber" : "dot-green";
+        return `
+          <button class="machine-btn ${activeCls} ${stCls}" onclick="selectMachine('${m.id}')">
+            <div class="mb-top"><span>${m.id}</span><span class="dot ${dotCls}"></span></div>
+            <div class="mb-meta">${m.type} • ${m.power} kW</div>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("fleetSummaryBar").innerHTML = `
+        <span class="summary-pill sp-green"><span class="dot dot-green"></span> Normal: ${nCount}</span>
+        <span class="summary-pill sp-amber"><span class="dot dot-amber"></span> Warning: ${wCount}</span>
+        <span class="summary-pill sp-red"><span class="dot dot-red"></span> Critical: ${cCount}</span>
+      `;
+
+      document.getElementById("activeMachineInfo").textContent =
+        `Selected: ${meta.id} (${meta.type} • ${meta.power} kW • ${meta.bay}) — Status: ${res.severity}`;
+
+      // Per-Machine PPT Benchmark Strip
+      document.getElementById("machinePptStrip").innerHTML = `
+        <div class="mps-item"><span class="mps-k">${meta.id} Failures/Yr</span><span class="mps-v">${meta.bf} &rarr; <span>${meta.pf}</span></span></div>
+        <div class="mps-item"><span class="mps-k">MTTR (Hr/Repair)</span><span class="mps-v">${meta.bmttr}h &rarr; <span>${meta.pmttr}h</span></span></div>
+        <div class="mps-item"><span class="mps-k">Downtime Saved</span><span class="mps-v"><span>${meta.dtSaved.toFixed(1)} hrs/yr</span></span></div>
+        <div class="mps-item"><span class="mps-k">MTBF Gain</span><span class="mps-v">${meta.bmtbf.toFixed(0)}h &rarr; <span>${meta.pmtbf.toFixed(0)}h</span></span></div>
+        <div class="mps-item"><span class="mps-k">OEE Improvement</span><span class="mps-v">${meta.boee.toFixed(1)}% &rarr; <span>${meta.poee.toFixed(1)}%</span></span></div>
+        <div class="mps-item"><span class="mps-k">Energy &amp; CO₂ Saved</span><span class="mps-v"><span>${Math.round(meta.energySaved).toLocaleString("en-IN")} kWh</span> (${meta.co2Avoided.toFixed(2)}T)</span></div>
+      `;
+
+      // Sensor Cards & Stage 1
+      let stage1Html = "", ruleChipsHtml = "";
+      SENSOR_SPECS.forEach(s => {
+        const v = st.vals[s.key], lo = st.low[s.key], hi = st.high[s.key];
+        const b = res.breaches.find(x => x.key === s.key);
+
+        document.getElementById(`sl_${s.key}`).value = v;
+        document.getElementById(`lo_${s.key}`).value = lo;
+        document.getElementById(`hi_${s.key}`).value = hi;
+        document.getElementById(`val_${s.key}`).textContent = `${s.step < 1 ? v.toFixed(1) : v} ${s.unit}`;
+        document.getElementById(`bandTxt_${s.key}`).textContent = `Safe: ${lo}–${hi}`;
+
+        const span = s.absMax - s.absMin;
+        const pctLo = Math.max(0, Math.min(100, ((lo - s.absMin) / span) * 100));
+        const pctHi = Math.max(0, Math.min(100, ((hi - s.absMin) / span) * 100));
+        const pctVal = Math.max(0, Math.min(100, ((v - s.absMin) / span) * 100));
+
+        document.getElementById(`zLow_${s.key}`).style.width = `${pctLo}%`;
+        document.getElementById(`zSafe_${s.key}`).style.left = `${pctLo}%`;
+        document.getElementById(`zSafe_${s.key}`).style.width = `${Math.max(0, pctHi - pctLo)}%`;
+        document.getElementById(`zHigh_${s.key}`).style.width = `${Math.max(0, 100 - pctHi)}%`;
+        document.getElementById(`pin_${s.key}`).style.left = `${pctVal}%`;
+
+        const card = document.getElementById(`card_${s.key}`);
+        const badge = document.getElementById(`badge_${s.key}`);
+        const diag = document.getElementById(`diag_${s.key}`);
+        card.classList.remove("sc-warn", "sc-crit");
+        diag.classList.remove("diag-warn", "diag-crit");
+
+        if (!b) {
+          badge.className = "sc-badge sb-safe"; badge.textContent = "SAFE";
+          diag.textContent = "Inside Safe Operating Band.";
+          stage1Html += `<div class="mini-row"><span>${s.name}</span><span class="mono">${v} ${s.unit.split(" ")[0]} (OK)</span></div>`;
+          ruleChipsHtml += `<span class="chip">${s.name}: OK</span>`;
+        } else {
+          const isCrit = b.level === "CRITICAL";
+          card.classList.add(isCrit ? "sc-crit" : "sc-warn");
+          diag.classList.add(isCrit ? "diag-crit" : "diag-warn");
+          badge.className = "sc-badge " + (b.direction === "UPPER_LIMIT" ? "sb-high" : "sb-low");
+          badge.textContent = b.direction === "UPPER_LIMIT" ? "HIGH LIMIT BREACH" : "LOW LIMIT BREACH";
+          diag.textContent = b.diagnosis;
+          const dirShort = b.direction === "UPPER_LIMIT" ? "HIGH" : "LOW";
+          stage1Html += `<div class="mini-row ${isCrit ? "crit" : "warn"}"><span>${s.name}</span><span class="mono">${v} (${dirShort})</span></div>`;
+          ruleChipsHtml += `<span class="chip ${isCrit ? "crit" : "warn"}">${s.name}: ${dirShort}</span>`;
+        }
+      });
+
+      document.getElementById("stage1List").innerHTML = stage1Html;
+      document.getElementById("ruleChips").innerHTML = ruleChipsHtml;
+
+      ["stage1", "stage2", "stage3", "stage4"].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove("st-warn", "st-crit");
+        if (res.severity === "WARNING") el.classList.add("st-warn");
+        if (res.severity === "CRITICAL") el.classList.add("st-crit");
+      });
+      ["pulse1", "pulse2", "pulse3", "pulse4"].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove("warn", "crit");
+        if (res.severity === "WARNING") el.classList.add("warn");
+        if (res.severity === "CRITICAL") el.classList.add("crit");
+      });
+
+      // Stage 2 MQTT JSON
+      document.getElementById("mqttTopic").textContent = `factory/m50/${activeId}/telemetry`;
+      document.getElementById("alertTopic").textContent = `factory/m50/${activeId}/hitl_alert`;
+
+      const payload = {
+        machine_id: activeId,
+        vibration_rms: Number(st.vals.vib.toFixed(1)),
+        temp_c: Number(st.vals.temp),
+        current_a: Number(st.vals.curr.toFixed(1)),
+        pressure_bar: Number(st.vals.press),
+        coolant_lpm: Number(st.vals.flow.toFixed(1)),
+        breach_direction: res.breachDirection,
+        severity: res.severity,
+        fault_diagnosis: res.faultDiagnosis,
+        recommended_hitl_action: res.recommendedAction
+      };
+      document.getElementById("jsonPayload").innerHTML = syntaxHighlight(payload);
+
+      document.getElementById("fftLabel").textContent =
+        `FFT Vibration | ${st.vals.vib.toFixed(1)} mm/s | Band: ${st.low.vib}–${st.high.vib} (${res.breachDirection})`;
+
+      // Stage 4 & Hero HITL Notification Center
+      const isAlert = res.severity !== "NORMAL";
+      const notifyMgr = res.severity === "CRITICAL" || (isAlert && st.mgrEsc);
+
+      setRouter("rtOp", "rtOpSt", isAlert ? (res.severity === "CRITICAL" ? "crit" : "warn") : "", isAlert ? (st.opAck ? "ACK ✅" : "DELIVERED ✓✓") : "STANDBY");
+      setRouter("rtEng", "rtEngSt", isAlert ? (res.severity === "CRITICAL" ? "crit" : "warn") : "", isAlert ? "DELIVERED ✓✓" : "STANDBY");
+      setRouter("rtMgr", "rtMgrSt", notifyMgr ? "crit" : "", notifyMgr ? (st.mgrApproved ? "APPROVED ✅" : "ESCALATED ✓✓") : "NO ALERT");
+
+      const heroSum = document.getElementById("heroSummary");
+      if (!isAlert) {
+        heroSum.className = "status-pill sp-idle";
+        heroSum.textContent = "ALL SENSORS INSIDE SAFE BAND — 0 MESSAGES SENT";
+      } else if (notifyMgr) {
+        heroSum.className = "status-pill sp-crit";
+        heroSum.textContent = `🚨 ${res.breachDirection} BREACH — 3 ROLES NOTIFIED`;
+      } else {
+        heroSum.className = "status-pill sp-warn";
+        heroSum.textContent = `⚠️ ${res.breachDirection} BREACH — 2 ROLES NOTIFIED (MANAGER SHIELDED)`;
+      }
+
+      const breachSummaryLines = res.breaches.map(b =>
+        `• <strong>${b.name}:</strong> ${b.value} ${b.unit} (Safe Band: ${b.low}–${b.high}) &rarr; <strong>${b.direction}</strong>`
+      ).join("<br/>");
+
+      // Operator Card
+      const cardOp = document.getElementById("cardOp"), badgeOp = document.getElementById("badgeOp"), msgOp = document.getElementById("msgOp"), btnOpAck = document.getElementById("btnOpAck");
+      cardOp.className = "role-card";
+      if (!isAlert) {
+        badgeOp.className = "status-pill sp-idle"; badgeOp.textContent = "STANDBY";
+        msgOp.className = "msg-box msg-idle"; msgOp.innerHTML = `<div>All sensors within Lower–Upper Safe Band. No alert sent.</div>`;
+        btnOpAck.classList.add("btn-disabled");
+      } else {
+        cardOp.classList.add(st.opAck ? "rc-ack" : (res.severity === "CRITICAL" ? "rc-crit" : "rc-warn"));
+        badgeOp.className = "status-pill " + (st.opAck ? "sp-ok" : (res.severity === "CRITICAL" ? "sp-crit" : "sp-warn"));
+        badgeOp.textContent = st.opAck ? "ACKNOWLEDGED ✅" : "DELIVERED ✓✓";
+        msgOp.className = "msg-box msg-sms";
+        msgOp.innerHTML = `
+          <div>
+            <strong>[HMI / SMS ALERT — ${res.severity} | ${res.breachDirection}]</strong><br/>
+            <strong>Machine:</strong> ${activeId} (${meta.bay})<br/>
+            ${breachSummaryLines}<br/>
+            <strong>Problem:</strong> ${res.faultDiagnosis}
+          </div>
+          <div class="msg-footer"><span>To: +91-98XXX-XX102</span><span>${nowStr} ✓✓</span></div>
+        `;
+        btnOpAck.classList.toggle("btn-disabled", st.opAck);
+      }
+
+      // Engineer Card
+      const cardEng = document.getElementById("cardEng"), badgeEng = document.getElementById("badgeEng"), msgEng = document.getElementById("msgEng"), btnEngFix = document.getElementById("btnEngFix"), btnManualEsc = document.getElementById("btnManualEsc");
+      cardEng.className = "role-card";
+      if (!isAlert) {
+        badgeEng.className = "status-pill sp-idle"; badgeEng.textContent = "STANDBY";
+        msgEng.className = "msg-box msg-idle"; msgEng.innerHTML = `<div>No active Upper or Lower Limit breach. WhatsApp on standby.</div>`;
+        btnEngFix.classList.add("btn-disabled"); btnManualEsc.classList.add("btn-disabled");
+      } else {
+        cardEng.classList.add(res.severity === "CRITICAL" ? "rc-crit" : "rc-warn");
+        badgeEng.className = "status-pill " + (res.severity === "CRITICAL" ? "sp-crit" : "sp-warn");
+        badgeEng.textContent = "DELIVERED ✓✓";
+        msgEng.className = "msg-box msg-wa";
+        msgEng.innerHTML = `
+          <div>
+            <strong>💬 WhatsApp PdM 5.0 (${res.severity} • ${res.breachDirection})</strong><br/>
+            <strong>Asset:</strong> ${activeId} (${meta.type} • Base MTTR ${meta.bmttr}h &rarr; PdM ${meta.pmttr}h)<br/>
+            <strong>Diagnosis:</strong> ${res.faultDiagnosis}<br/>
+            <strong>FMEA Context:</strong> ${res.fmeaContext}<br/>
+            <strong>Recommended HITL Action:</strong> ${res.recommendedAction}
+          </div>
+          <div class="msg-footer"><span>WhatsApp Business • +91-98XXX-XX205</span><span>${nowStr} ✓✓</span></div>
+        `;
+        btnEngFix.classList.remove("btn-disabled");
+        btnManualEsc.classList.toggle("btn-disabled", res.severity === "CRITICAL" || st.mgrEsc);
+      }
+
+      // Manager Card
+      const cardMgr = document.getElementById("cardMgr"), badgeMgr = document.getElementById("badgeMgr"), msgMgr = document.getElementById("msgMgr"), btnMgrBudget = document.getElementById("btnMgrBudget");
+      cardMgr.className = "role-card";
+      if (!notifyMgr) {
+        badgeMgr.className = "status-pill sp-idle"; badgeMgr.textContent = "NO MESSAGE";
+        msgMgr.className = "msg-box msg-idle";
+        msgMgr.innerHTML = `<div><strong>NO MESSAGE SENT — Anti-Alert Fatigue</strong><br/>Manager is notified only on CRITICAL Upper/Lower breaches or Manual Escalation.</div>`;
+        btnMgrBudget.classList.add("btn-disabled");
+      } else {
+        cardMgr.classList.add(st.mgrApproved ? "rc-ack" : "rc-crit");
+        badgeMgr.className = "status-pill " + (st.mgrApproved ? "sp-ok" : "sp-crit");
+        badgeMgr.textContent = st.mgrApproved ? "BUDGET APPROVED ✅" : "PRIORITY ESCALATION ✓✓";
+        msgMgr.className = "msg-box msg-email";
+        msgMgr.innerHTML = `
+          <div>
+            <strong>📧 PRIORITY ESCALATION: ${activeId} (${res.breachDirection})</strong><br/>
+            <strong>Fault:</strong> ${res.faultDiagnosis}<br/>
+            <strong>Downtime Risk:</strong> ₹1,800/hr (${meta.bmttr}h base repair = ₹${Math.round(meta.bmttr * 1800).toLocaleString("en-IN")} output at risk)<br/>
+            <strong>Repair Economics:</strong> ₹7,500 Planned PdM vs ₹18,000 Emergency (Saves ₹10,500)<br/>
+            <strong>Status:</strong> ${st.mgrApproved ? "Planned Maintenance Budget Approved ✅" : "Awaiting Manager Budget Approval"}
+          </div>
+          <div class="msg-footer"><span>To: manager@smeplant.in + SMS</span><span>${nowStr} ✓✓</span></div>
+        `;
+        btnMgrBudget.classList.toggle("btn-disabled", st.mgrApproved);
+      }
+
+      const sig = `${activeId}|${res.severity}|${res.breachDirection}|${notifyMgr}`;
+      if (recordAudit && isAlert && st.lastSig !== sig) {
+        st.lastSig = sig;
+        addAudit({
+          time: nowStr, machine: activeId, breachType: res.breachDirection, severity: res.severity,
+          role: notifyMgr ? "Operator, Maint. Engineer, Plant Manager" : "Operator, Maint. Engineer",
+          channel: notifyMgr ? "HMI/SMS, WhatsApp, Email" : "HMI/SMS, WhatsApp",
+          summary: res.faultDiagnosis
+        });
+      }
+      if (!isAlert) st.lastSig = "";
+    }
+
+    function setRouter(rowId, stId, cls, text) {
+      const r = document.getElementById(rowId);
+      r.classList.remove("warn", "crit");
+      if (cls) r.classList.add(cls);
+      document.getElementById(stId).textContent = text;
+    }
+
+    function selectMachine(id) { activeId = id; renderAll(false); }
+
+    /* ==========================================================================
+       5. PRESETS & HITL ACTIONS (CONNECTED TO PPT SAVINGS COUNTER)
+       ========================================================================== */
+    function resetMachineToNormal(id) {
+      const st = states[id];
+      SENSOR_SPECS.forEach(s => { st.vals[s.key] = s.defVal; });
+      st.opAck = false; st.mgrEsc = false; st.mgrApproved = false; st.lastSig = "";
+    }
+
+    function applyPreset(preset) {
+      if (preset === "normal") {
+        FLEET.forEach(m => resetMachineToNormal(m.id));
+        showToast("✓ All 10 machines reset inside Lower–Upper Safe Band.");
+        renderAll(false);
+        return;
+      }
+
+      if (preset === "high_vib") activeId = "CNC-01";
+      else if (preset === "high_temp_curr") activeId = "VMC-01";
+      else if (preset === "high_press") activeId = "HYD-01";
+      else if (preset === "low_vib") activeId = "CNC-02";
+      else if (preset === "low_press") activeId = "HYD-02";
+      else if (preset === "low_flow") activeId = "VMC-02";
+      else if (preset === "low_curr") activeId = "CNC-03";
+
+      resetMachineToNormal(activeId);
+      const st = states[activeId];
+
+      if (preset === "high_vib") { st.vals.vib = 5.4; showToast("🚨 UPPER LIMIT BREACH: CNC-01 Spindle Bearing Fault (5.4 mm/s)"); }
+      else if (preset === "high_temp_curr") { st.vals.temp = 82; st.vals.curr = 28.0; showToast("🔥 UPPER LIMIT BREACH: VMC-01 Motor Overheat (82°C, 28A)"); }
+      else if (preset === "high_press") { st.vals.press = 182; showToast("💥 UPPER LIMIT BREACH: HYD-01 Over-Pressure (182 Bar)"); }
+      else if (preset === "low_vib") { st.vals.vib = 0.1; showToast("🔌 LOWER LIMIT BREACH: CNC-02 Sensor Detached / Stall (0.1 mm/s)"); }
+      else if (preset === "low_press") { st.vals.press = 96; showToast("💧 LOWER LIMIT BREACH: HYD-02 Hydraulic Seal Leak (96 Bar)"); }
+      else if (preset === "low_flow") { st.vals.flow = 5.5; showToast("🌀 LOWER LIMIT BREACH: VMC-02 Coolant Blockage (5.5 LPM)"); }
+      else if (preset === "low_curr") { st.vals.curr = 5.5; showToast("⚙️ LOWER LIMIT BREACH: CNC-03 Broken Tool / Belt Slip (5.5 A)"); }
+
+      renderAll(true);
+    }
+
+    function acknowledgeOperator() {
+      const st = states[activeId], res = evaluateMachine(activeId);
+      st.opAck = true;
+      addAudit({
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        machine: activeId, breachType: res.breachDirection, severity: res.severity,
+        role: "Shop-Floor Operator", channel: "HMI / SMS",
+        summary: "Operator acknowledged alert & started physical inspection."
+      });
+      showToast(`✓ Operator Ramesh Kumar acknowledged ${activeId}.`);
+      renderAll(false);
+    }
+
+    function manualEscalate() {
+      states[activeId].mgrEsc = true;
+      showToast(`⬆️ Manually escalated ${activeId} to Plant Manager.`);
+      renderAll(true);
+    }
+
+    function approveManagerBudget() {
+      const st = states[activeId], res = evaluateMachine(activeId);
+      st.mgrApproved = true;
+      addAudit({
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        machine: activeId, breachType: res.breachDirection, severity: res.severity,
+        role: "Plant Manager", channel: "Priority Email",
+        summary: "Approved ₹7,500 planned PdM budget (avoids ₹18,000 emergency repair)."
+      });
+      showToast(`💰 Plant Manager approved ₹7,500 planned budget for ${activeId}.`);
+      renderAll(false);
+    }
+
+    function approveEngineerFix() {
+      const meta = FLEET.find(m => m.id === activeId);
+      const res = evaluateMachine(activeId);
+      const savedHrs = +(meta.bmttr - meta.pmttr).toFixed(1);
+      const savedInr = 10500 + Math.round(savedHrs * 1800);
+
+      sessionFixes++;
+      sessionCostSaved += savedInr;
+      sessionHoursProtected += savedHrs;
+      document.getElementById("liveSessionBadge").textContent =
+        `Live Demo Impact: ${sessionFixes} HITL Fix${sessionFixes > 1 ? "es" : ""} | ₹${sessionCostSaved.toLocaleString("en-IN")} Saved | ${sessionHoursProtected.toFixed(1)} hrs Protected`;
+
+      addAudit({
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+        machine: activeId, breachType: "NORMAL", severity: "NORMAL",
+        role: "Maintenance Engineer", channel: "WhatsApp / Node-RED",
+        summary: `HITL Fix Executed (${res.recommendedAction}) — Saved ₹${savedInr.toLocaleString("en-IN")} & ${savedHrs} hrs downtime.`
+      });
+      resetMachineToNormal(activeId);
+      showToast(`✅ HITL Fix Executed on ${activeId}! Saved ₹${savedInr.toLocaleString("en-IN")} & ${savedHrs} hrs.`);
+      renderAll(false);
+    }
+
+    /* ==========================================================================
+       6. AUDIT LOG, SYNTAX HIGHLIGHT & FFT CANVAS
+       ========================================================================== */
+    function addAudit(entry) {
+      auditLogs.unshift(entry);
+      if (auditLogs.length > 30) auditLogs.pop();
+      renderAudit();
+    }
+
+    function renderAudit() {
+      const tbody = document.getElementById("auditBody");
+      if (!auditLogs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#64748b;">Audit log cleared.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = auditLogs.map(r => {
+        const cls = r.breachType === "NORMAL" ? "" : (r.severity === "CRITICAL" ? "crit" : "warn");
+        return `
+          <tr>
+            <td class="mono">${r.time}</td>
+            <td><strong>${r.machine}</strong></td>
+            <td><span class="chip ${cls}">${r.breachType.replace("_", " ")}</span></td>
+            <td>${r.role}</td>
+            <td>${r.channel}</td>
+            <td>${r.summary}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function clearAuditLog() { auditLogs = []; renderAudit(); showToast("Audit log cleared."); }
+
+    function syntaxHighlight(obj) {
+      return JSON.stringify(obj, null, 2).replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        m => {
+          let cls = "jn";
+          if (/^"/.test(m)) cls = /:$/.test(m) ? "jk" : "js";
+          else if (/true|false/.test(m)) cls = "jb";
+          return `<span class="${cls}">${m}</span>`;
+        }
+      );
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 3200);
+    }
+
+    const canvas = document.getElementById("fftCanvas");
+    const ctx = canvas.getContext("2d");
+    let tick = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawFFT() {
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      if (w > 0 && h > 0) {
+        ctx.clearRect(0, 0, w, h);
+        const st = states[activeId];
+        const v = st.vals.vib, lo = st.low.vib, hi = st.high.vib;
+        const isHigh = v > hi, isLow = v < lo;
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+        ctx.lineWidth = 1;
+        for (let y = 26; y < h; y += 28) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        const hiY = h - Math.min(h - 24, (hi / 7.0) * (h - 20)) - 4;
+        ctx.strokeStyle = "rgba(239, 68, 68, 0.65)";
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(0, hiY); ctx.lineTo(w, hiY); ctx.stroke();
+
+        const loY = h - Math.min(h - 24, (lo / 7.0) * (h - 20)) - 4;
+        ctx.strokeStyle = "rgba(245, 158, 11, 0.65)";
+        ctx.beginPath(); ctx.moveTo(0, loY); ctx.lineTo(w, loY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        const bins = 32;
+        const barW = (w - 14) / bins;
+        for (let i = 0; i < bins; i++) {
+          let amp = 0;
+          if (isLow) {
+            amp = (v / 7.0) * 0.6 + Math.abs(Math.sin(tick * 0.05 + i)) * 0.02;
+          } else {
+            amp = 0.07 + Math.abs(Math.sin(tick * 0.08 + i * 0.6)) * 0.07;
+            if (i === 6) amp += (v / 7.0) * 0.65;
+            if (isHigh && (i === 14 || i === 21 || i === 27)) amp += (v / 7.0) * 0.85 + Math.sin(tick * 0.25 + i) * 0.06;
+            else if (i === 14 || i === 21) amp += (v / 7.0) * 0.25;
+          }
+          const barH = Math.max(2, Math.min(h - 22, amp * (h - 18)));
+          const x = 7 + i * barW;
+          const y = h - barH - 4;
+          ctx.fillStyle = isHigh && (i === 14 || i === 21 || i === 27) ? "#ef4444" : (isLow ? "#f59e0b" : "#10b981");
+          ctx.fillRect(x + 1, y, Math.max(2, barW - 3), barH);
+        }
+      }
+      tick++;
+      requestAnimationFrame(drawFFT);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    window.onload = function () {
+      buildSensorCards();
+      buildPptAnalytics();
+      resizeCanvas();
+      renderAll(false);
+      drawFFT();
+    };
+  </script>
+</body>
+</html>
+```
